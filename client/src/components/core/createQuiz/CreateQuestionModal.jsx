@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Button from '../../Button';
 import { IoAdd, IoClose } from "react-icons/io5";
-import { apiConnector } from '../../../services/apiConnector';
+import { FaQuestionCircle, FaCheckCircle, FaTrash } from "react-icons/fa";
 import { createQuestion } from '../../../services/operations/questionAPIs';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
@@ -21,35 +21,38 @@ const CreateQuestionModal = ({ quiz, setQuestions, setCreateQuestionModalData })
       setOptionError("There must be at least one correct option.");
       return;
     }
-    setLoading(true)
+    if (options.length < 2) {
+      setOptionError("Please add at least two options.");
+      return;
+    }
+    
+    setLoading(true);
     data.options = options;
     data.quizId = quiz._id;
 
     try {
       const response = await createQuestion(data, token);
-
       if (response) {
         setQuestions(prevQuestions => [...prevQuestions, response]);
         setCreateQuestionModalData(null);
+        toast.success("Question added!");
       }
-
     } catch (e) {
       console.log("ERROR WHILE CREATING THE QUESTION:", e);
       toast.error("Question cannot be created");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   };
 
   const addOption = () => {
+    if (!currentOption.trim()) return;
     if (isCurrentOptionCorrect && options.some(option => option.isCorrect)) {
-      alert("There can be only one correct option.");
+      toast.error("There can be only one correct option.");
       return;
     }
     setOptions([...options, { text: currentOption, isCorrect: isCurrentOptionCorrect }]);
-    if (isCurrentOptionCorrect) {
-      setOptionError("");
-    }
+    setOptionError("");
     setCurrentOption('');
     setIsCurrentOptionCorrect(false);
   };
@@ -59,67 +62,94 @@ const CreateQuestionModal = ({ quiz, setQuestions, setCreateQuestionModalData })
   };
 
   return (
-    <div className='absolute top-[50%] max-w-[480px] mx-auto translate-y-[-50%] flex justify-start p-5 gap-10 flex-col items-center bg-slate-800 shadow-lg shadow-slate-600 rounded-lg border border-slate-600 inset-0 h-max'>
-      <h3 className='text-3xl'>Create a question</h3>
-      <form onSubmit={handleSubmit(submitHandler)} className='w-full max-w-[480px] flex flex-col gap-5'>
+    <div className='fixed inset-0 z-[100] grid place-items-center overflow-auto bg-slate-900 bg-opacity-40 backdrop-blur-sm'>
+      <div className='w-11/12 max-w-[550px] bg-white rounded-2xl p-8 shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-200'>
+        
+        {/* Modal Header */}
+        <div className='flex items-center justify-between mb-8 border-b pb-4'>
+          <div className='flex items-center gap-3'>
+            <div className='bg-blue-50 p-2 rounded-lg'>
+              <FaQuestionCircle className='text-[#1e3a8a] text-xl' />
+            </div>
+            <h3 className='text-2xl font-black text-[#1e3a8a]'>Create Question</h3>
+          </div>
+          <button onClick={() => setCreateQuestionModalData(null)} className='text-gray-400 hover:text-red-500 transition-colors'>
+            <IoClose size={28} />
+          </button>
+        </div>
 
-        <span className='flex flex-col gap-3'>
-          <label htmlFor="questionText">Enter Question</label>
-          <input
-            type="text"
-            placeholder='Enter Question here'
-            className='py-1 text-base placeholder:text-black text-slate-950 rounded-lg px-3 outline-none bg-slate-300 xl:text-xl'
-            {...register("questionText", {
-              required: "Question is required",
-            })}
-          />
-          {errors.questionText && <p className='text-red-500'>{errors.questionText.message}</p>}
-        </span>
-
-        <span className='flex flex-col gap-3'>
-          <label htmlFor="options">Add Options</label>
-          <span className='flex items-center flex-col gap-2'>
+        <form onSubmit={handleSubmit(submitHandler)} className='flex flex-col gap-6'>
+          
+          {/* Question Text Input */}
+          <div className='flex flex-col gap-2'>
+            <label htmlFor="questionText" className='text-sm font-bold text-gray-700 uppercase tracking-wider'>Question Description</label>
             <input
               type="text"
-              placeholder='Create Options'
-              className='py-1 text-base w-full placeholder:text-black text-slate-950 rounded-lg px-3 outline-none bg-slate-300 xl:text-xl'
-              value={currentOption}
-              onChange={(e) => setCurrentOption(e.target.value)}
+              placeholder='e.g. What does a patent protect?'
+              className='py-3 px-4 text-base border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-[#1e3a8a] transition-all'
+              {...register("questionText", { required: "Question is required" })}
             />
-            <span className='flex items-center gap-2 self-start justify-between w-full'>
-              <span className='space-x-2'>
-                <input
-                  type="checkbox"
-                  name="isCorrect"
-                  id="isCorrect"
-                  checked={isCurrentOptionCorrect}
-                  onChange={() => setIsCurrentOptionCorrect(!isCurrentOptionCorrect)}
-                />
-                <label htmlFor="isCorrect">Correct option?</label>
-              </span>
-              <button onClick={addOption} className='p-2 text-lg flex gap-1 items-center' type='button'><IoAdd /> Add</button>
-            </span>
-          </span>
-        </span>
+            {errors.questionText && <p className='text-red-500 text-xs font-semibold'>{errors.questionText.message}</p>}
+          </div>
 
-        <span className='flex flex-col gap-1'>
-          {options.map((option, index) => (
-            <div key={index} className='flex gap-2 items-center'>
-              <p>{option.text}</p>
-              {option.isCorrect && <span className='text-green-500'>(Correct)</span>}
-              <button type='button' onClick={() => removeOption(index)} className='text-red-500'><IoClose /></button>
+          {/* Add Option Section */}
+          <div className='bg-gray-50 p-5 rounded-xl border border-gray-100'>
+            <label className='text-sm font-bold text-gray-700 uppercase tracking-wider block mb-3'>Add Answer Options</label>
+            <div className='flex flex-col gap-3'>
+              <input
+                type="text"
+                placeholder='Option text'
+                className='py-2 px-4 text-base border border-gray-200 rounded-lg outline-none bg-white focus:border-[#1e3a8a]'
+                value={currentOption}
+                onChange={(e) => setCurrentOption(e.target.value)}
+              />
+              <div className='flex items-center justify-between'>
+                <div className='flex items-center gap-2 cursor-pointer group' onClick={() => setIsCurrentOptionCorrect(!isCurrentOptionCorrect)}>
+                  <div className={`w-5 h-5 rounded border flex items-center justify-center transition-all ${isCurrentOptionCorrect ? 'bg-green-500 border-green-500' : 'bg-white border-gray-300 group-hover:border-gray-400'}`}>
+                    {isCurrentOptionCorrect && <FaCheckCircle className='text-white text-xs' />}
+                  </div>
+                  <span className='text-sm font-medium text-gray-600'>Mark as Correct</span>
+                </div>
+                <button 
+                  onClick={addOption} 
+                  type='button' 
+                  className='bg-[#1e3a8a] text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 hover:bg-[#152a61] transition-all shadow-sm'
+                >
+                  <IoAdd size={18}/> Add Option
+                </button>
+              </div>
             </div>
-          ))}
-        </span>
+          </div>
 
-        {optionError && <p className='text-red-500'>{optionError}</p>}
+          {/* Options Display List */}
+          <div className='flex flex-col gap-2 max-h-[150px] overflow-y-auto'>
+            {options.map((option, index) => (
+              <div key={index} className='flex justify-between items-center bg-white border border-gray-100 p-3 rounded-lg shadow-sm group'>
+                <div className='flex items-center gap-3'>
+                  {option.isCorrect ? <FaCheckCircle className='text-green-500' /> : <div className='w-4 h-4 rounded-full border border-gray-200' />}
+                  <p className={`text-sm ${option.isCorrect ? 'font-bold text-gray-800' : 'text-gray-600'}`}>{option.text}</p>
+                </div>
+                <button type='button' onClick={() => removeOption(index)} className='text-gray-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100'>
+                  <FaTrash size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
 
-        <span className='flex justify-end w-full gap-3'>
-          <Button onClick={() => setCreateQuestionModalData(null)} className='w-max h-max' active={false}>Cancel</Button>
-          <Button type="submit" disabled={loading} className='w-max h-max' active>Create</Button>
-        </span>
+          {optionError && <p className='text-red-500 text-xs font-bold bg-red-50 p-2 rounded border border-red-100'>{optionError}</p>}
 
-      </form>
+          {/* Action Buttons */}
+          <div className='flex justify-end gap-3 mt-4 border-t pt-6'>
+            <Button onClick={() => setCreateQuestionModalData(null)} className='!w-max !py-2 !px-6 shadow-none !bg-gray-100 !text-gray-600 hover:!bg-gray-200' active={false}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={loading} className='!w-max !py-2 !px-8' active>
+              {loading ? "Saving..." : "Create Question"}
+            </Button>
+          </div>
+
+        </form>
+      </div>
     </div>
   );
 };

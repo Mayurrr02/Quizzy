@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiConnector } from '../../../services/apiConnector';
 import { quizEndpoints } from "../../../services/APIs";
 import { setUser } from "../../../slices/AuthSlice";
+import { FaPlay, FaHourglassHalf, FaCheckDouble } from 'react-icons/fa';
 
 const QuizQuestions = ({ quizDetails, quizQuestions }) => {
     const [quizStarted, setQuizStarted] = useState(false);
@@ -29,7 +30,6 @@ const QuizQuestions = ({ quizDetails, quizQuestions }) => {
             }, 1000);
         } else if (quizStarted && remainingTime === 0) {
             clearInterval(timer);
-            alert('Time is up!');
             submitQuiz();
         }
         return () => clearInterval(timer);
@@ -40,12 +40,13 @@ const QuizQuestions = ({ quizDetails, quizQuestions }) => {
             const existingAnswerIndex = prevAnswers.findIndex(
                 (answer) => answer.questionId === questionId
             );
+            const updatedAnswers = [...prevAnswers];
             if (existingAnswerIndex >= 0) {
-                prevAnswers[existingAnswerIndex].selectedOption = selectedOption;
+                updatedAnswers[existingAnswerIndex].selectedOption = selectedOption;
             } else {
-                prevAnswers.push({ questionId, selectedOption });
+                updatedAnswers.push({ questionId, selectedOption });
             }
-            return [...prevAnswers];
+            return updatedAnswers;
         });
     }, []);
 
@@ -66,7 +67,7 @@ const QuizQuestions = ({ quizDetails, quizQuestions }) => {
                     Authorization: `Bearer ${token}`,
                 }
             );
-            dispatch(setUser({ ...user, attemptedQuizzes: [...(user.attemptedQuizzes || []), quizDetails._id] })); // Ensure the array exists
+            dispatch(setUser({ ...user, attemptedQuizzes: [...(user.attemptedQuizzes || []), quizDetails._id] }));
             navigate('/quiz-results', { state: { score: response.data.score, total: quizQuestions?.length } });
         } catch (error) {
             console.error('Error submitting quiz:', error);
@@ -80,22 +81,60 @@ const QuizQuestions = ({ quizDetails, quizQuestions }) => {
     };
 
     return (
-        <div className='flex py-5 border min-h-[70vh] px-5 justify-center items-start mt-5 rounded-lg bg-slate-900 border-slate-600'>
+        <div className='w-full min-h-[60vh] flex flex-col items-center justify-center'>
             {!quizStarted ? (
-                <Button className='w-max self-center' onClick={startQuiz}>Start Quiz</Button>
-            ) : (
-                <div className='w-full flex flex-col'>
-                    <h2 className='border border-slate-600 py-2 px-3 rounded-lg text-center md:text-end'>Time Remaining: <span className='text-red-500 ml-2'>{formatTime(remainingTime)}</span></h2>
-                    <div className='min-h-[50vh]'>
-                        {quizQuestions && quizQuestions.map((ques) => (
-                            <QuestionCard
-                                key={ques._id}
-                                question={ques}
-                                onAnswerChange={handleAnswerChange}
-                            />
-                        ))}
+                <div className="text-center p-10 bg-white rounded-2xl border border-gray-100 shadow-sm max-w-md">
+                    <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <FaPlay className="text-[#1e3a8a] text-xl ml-1" />
                     </div>
-                    <Button className='w-max self-end' onClick={submitQuiz}>Submit</Button>
+                    <h2 className="text-2xl font-bold text-[#1e3a8a] mb-2">Ready to Start?</h2>
+                    <p className="text-gray-500 mb-8">Once you start, the timer will begin. Ensure you have a stable connection.</p>
+                    <Button className='!w-full py-4' onClick={startQuiz}>
+                        Begin Quiz
+                    </Button>
+                </div>
+            ) : (
+                <div className='w-full max-w-4xl mx-auto'>
+                    {/* Sticky Timer Bar */}
+                    <div className='sticky top-4 z-20 mb-8 flex justify-between items-center bg-white border border-gray-200 py-3 px-6 rounded-xl shadow-md'>
+                        <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            <span className="text-sm font-bold text-gray-700 uppercase tracking-wider">Quiz in Progress</span>
+                        </div>
+                        <div className='flex items-center gap-3'>
+                            <FaHourglassHalf className={remainingTime < 60 ? "text-red-500 animate-bounce" : "text-[#1e3a8a]"} />
+                            <span className={`text-xl font-black ${remainingTime < 60 ? "text-red-600" : "text-[#1e3a8a]"}`}>
+                                {formatTime(remainingTime)}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Questions Section */}
+                    <div className='space-y-6 mb-10'>
+                        {quizQuestions && quizQuestions.map((ques) => {
+                            // Find if this question already has an answer in the state
+                            const currentAnswer = userAnswers.find(a => a.questionId === ques._id);
+                            return (
+                                <QuestionCard
+                                    key={ques._id}
+                                    question={ques}
+                                    selectedAnswer={currentAnswer?.selectedOption}
+                                    onAnswerChange={handleAnswerChange}
+                                />
+                            );
+                        })}
+                    </div>
+
+                    {/* Submit Section */}
+                    <div className="flex flex-col md:flex-row items-center justify-between p-6 bg-blue-50 rounded-2xl border border-blue-100 mb-20">
+                        <div className="text-center md:text-left mb-4 md:mb-0">
+                            <p className="text-[#1e3a8a] font-bold">Finished with your answers?</p>
+                            <p className="text-blue-400 text-sm">Double check before submitting.</p>
+                        </div>
+                        <Button className='w-full md:w-max px-10 flex items-center gap-2' onClick={submitQuiz}>
+                            <FaCheckDouble /> Finish and Submit
+                        </Button>
+                    </div>
                 </div>
             )}
         </div>

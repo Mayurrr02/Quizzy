@@ -14,25 +14,55 @@ import { useSelector } from "react-redux"
 import History from "./pages/History"
 
 function App() {
-
   const { user } = useSelector(state => state.auth)
 
   return (
-    <div className=" bg-slate-950 text-white">
-      <div className="max-w-[1200px] px-3 mx-auto min-h-screen ">
+    /* Changed background to the IPQuest light theme and updated text color defaults */
+    <div className="bg-[#f8fafc] text-slate-900 min-h-screen font-sans selection:bg-blue-100 selection:text-[#1e3a8a]">
+      {/* Container removed global padding-top to allow Navbar to touch the top */}
+      <div className="min-h-screen">
         <Routes>
+          {/* Public Routes */}
+          <Route path="/login" element={<LogIn />} />
+          <Route path="/signup" element={<SignUp />} />
+
+          {/* User Routes */}
           <Route path="/" element={<LoggedInRoutes><Home /></LoggedInRoutes>} />
           <Route path="/quiz/:id" element={<LoggedInRoutes><AttemptQuiz /></LoggedInRoutes>} />
           <Route path="/quiz-results" element={<LoggedInRoutes><QuizResult /></LoggedInRoutes>} />
-          <Route path="/login" element={<LogIn />} />
-          <Route path="/signup" element={<SignUp />} />
+          
+          {/* Dashboard Sub-Routes */}
           <Route path="/dashboard">
-            <Route index element={<LoggedInRoutes><DashboardLayout><Profile /></DashboardLayout></LoggedInRoutes>} />
-            <Route path="history" element={<LoggedInRoutes><DashboardLayout><History /></DashboardLayout ></LoggedInRoutes>} />
-            <Route path="create-quiz" element={<LoggedInRoutes><DashboardLayout><CreateQuiz /></DashboardLayout ></LoggedInRoutes>} />
-            <Route path="create-quiz/:id" element={<LoggedInRoutes><DashboardLayout><CreateQuestions /></DashboardLayout ></LoggedInRoutes>} />
-            <Route path="quizes" element={<LoggedInRoutes><DashboardLayout><AdminQuizes /></DashboardLayout></LoggedInRoutes>} />
-            <Route path="edit-quiz/:id" element={<LoggedInRoutes><DashboardLayout><CreateQuiz /></DashboardLayout></LoggedInRoutes>} />
+            <Route index element={
+              <LoggedInRoutes>
+                <DashboardLayout><Profile /></DashboardLayout>
+              </LoggedInRoutes>
+            } />
+            <Route path="history" element={
+              <LoggedInRoutes>
+                <DashboardLayout><History /></DashboardLayout>
+              </LoggedInRoutes>
+            } />
+            <Route path="create-quiz" element={
+              <LoggedInRoutes>
+                <DashboardLayout><CreateQuiz /></DashboardLayout>
+              </LoggedInRoutes>
+            } />
+            <Route path="create-quiz/:id" element={
+              <LoggedInRoutes>
+                <DashboardLayout><CreateQuestions /></DashboardLayout>
+              </LoggedInRoutes>
+            } />
+            <Route path="quizes" element={
+              <LoggedInRoutes>
+                <DashboardLayout><AdminQuizes /></DashboardLayout>
+              </LoggedInRoutes>
+            } />
+            <Route path="edit-quiz/:id" element={
+              <LoggedInRoutes>
+                <DashboardLayout><CreateQuiz /></DashboardLayout>
+              </LoggedInRoutes>
+            } />
           </Route>
         </Routes>
       </div>

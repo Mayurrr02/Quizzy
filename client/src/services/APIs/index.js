@@ -1,25 +1,25 @@
-const BASE_URL = import.meta.env.VITE_BASE_URL;
+// client/src/services/APIs/index.js
 
 export const authEndpoints = {
-  SIGNUP: `${BASE_URL}/register`,
-  LOGIN: `${BASE_URL}/login`,
+  SIGNUP: "/api/v1/register",
+  LOGIN: "/api/v1/login",
 };
 
 export const quizEndpoints = {
-  CREATE_QUIZ: `${BASE_URL}/quizzes`,
-  UPDATE_QUIZ: `${BASE_URL}/quizzes`,
-  DELETE_QUIZ: `${BASE_URL}/quizzes`,
-  GET_ADMIN_QUIZES: `${BASE_URL}/admin-quizzes`,
-  GET_SCORES: `${BASE_URL}/attempts`,
-  GET_ALL_QUIZES: `${BASE_URL}/quizzes`,
-  GET_QUIZ_DETAILS: `${BASE_URL}/quizzes`,
-  ATTEMMP_QUIZ: `${BASE_URL}/quizzes`,
-  GET_USER_ATTEMPS: `${BASE_URL}/attempts`,
+  CREATE_QUIZ: "/api/v1/quizzes",
+  UPDATE_QUIZ: "/api/v1/quizzes",
+  DELETE_QUIZ: "/api/v1/quizzes",
+  GET_ADMIN_QUIZES: "/api/v1/admin-quizzes",
+  GET_SCORES: "/api/v1/attempts",
+  GET_ALL_QUIZES: "/api/v1/quizzes",
+  GET_QUIZ_DETAILS: "/api/v1/quizzes",
+  ATTEMMP_QUIZ: "/api/v1/quizzes",
+  GET_USER_ATTEMPS: "/api/v1/attempts",
 };
 
 export const questionEndpoints = {
-  CREATE_QUESTION: `${BASE_URL}/questions`,
-  UPDATE_QUESTION: `${BASE_URL}/questions`,
-  DELETE_QUESTION: `${BASE_URL}/questions`,
-  GET_QUIZ_QUESTIONS: `${BASE_URL}/questions`,
+  CREATE_QUESTION: "/api/v1/questions",
+  UPDATE_QUESTION: "/api/v1/questions",
+  DELETE_QUESTION: "/api/v1/questions",
+  GET_QUIZ_QUESTIONS: "/api/v1/questions",
 };

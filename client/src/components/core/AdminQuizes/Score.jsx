@@ -3,9 +3,9 @@ import { quizEndpoints } from '../../../services/APIs'
 import { apiConnector } from '../../../services/apiConnector'
 import { useSelector } from 'react-redux'
 import { formatDistanceToNow } from 'date-fns'
+import { FaUserCircle, FaAward } from 'react-icons/fa'
 
 const Score = ({ quiz }) => {
-
     const [scores, setScores] = useState([])
     const [loading, setLoading] = useState(true)
     const { token } = useSelector(state => state.auth)
@@ -16,7 +16,6 @@ const Score = ({ quiz }) => {
                 const response = await apiConnector("GET", `${quizEndpoints.GET_SCORES}/${quiz._id}`, null, {
                     Authorization: `Bearer ${token}`
                 })
-                // console.log("res : ", response)
                 setScores(response?.data?.data)
             } catch (error) {
                 console.log("error : ", error)
@@ -24,44 +23,69 @@ const Score = ({ quiz }) => {
                 setLoading(false)
             }
         }
-
         fetchScores()
-    }, [])
+    }, [quiz._id, token])
 
     return (
-        <div className='bg-slate-900 z-[2] w-full rounded-lg py-5 flex flex-col gap-1 text-xl'>
-            {
-                loading ? (
-                    <div className='text-center'>Loading...</div>
-                ) : !loading && scores.length > 0 ? (
-                    <div className=' border rounded-lg border-slate-600 overflow-hidden'>
-                        <h3 className='px-3 text-2xl bg-slate-600 py-2 text-center'>Results</h3>
-                        <div className='flex justify-between px-5 py-3'>
-                            <p className='text-green-600'>Username</p>
-                            <p className='text-green-600'>Score</p>
-                        </div>
-                        {
-                            [...scores].reverse().map((score, index) => (
-                                <div className='flex justify-between items-center py-3 border-t border-slate-600 px-5' key={index}>
-                                    <span className='flex flex-col md:flex-row gap-1 items-center'>
-                                        <p className='text-sm md:text-lg'>{score?.userId?.username}</p>
-                                        <p className='text-xs md:text-sm text-slate-300'>
-                                            - {formatDistanceToNow(new Date(score.createdAt), { addSuffix: true })}
-                                        </p>
-                                    </span>
-                                    <p>
-                                        <span className={`${score?.score / score.answers.length >= 0.4 ? "text-green-500" : "text-red-700"}`}>
-                                            {score?.score}
-                                        </span> / {score.answers.length}
-                                    </p>
-                                </div>
-                            ))
-                        }
+        <div className='w-full'>
+            {loading ? (
+                <div className='flex items-center justify-center py-6 gap-2 text-[#1e3a8a]'>
+                    <div className='w-4 h-4 border-2 border-t-transparent border-[#1e3a8a] rounded-full animate-spin'></div>
+                    <span className='text-sm font-medium'>Fetching results...</span>
+                </div>
+            ) : scores && scores.length > 0 ? (
+                <div className='overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm'>
+                    {/* Table Header */}
+                    <div className='grid grid-cols-2 bg-gray-50 border-b border-gray-200 px-5 py-3'>
+                        <p className='text-xs font-bold text-[#1e3a8a] uppercase tracking-wider flex items-center gap-2'>
+                            <FaUserCircle /> Participant
+                        </p>
+                        <p className='text-xs font-bold text-[#1e3a8a] uppercase tracking-wider text-right flex items-center justify-end gap-2'>
+                            <FaAward /> Result
+                        </p>
                     </div>
-                ) : (
-                    <p className='text-center'>No scores found</p>
-                )
-            }
+
+                    {/* Results List */}
+                    <div className='max-h-[300px] overflow-y-auto custom-scrollbar'>
+                        {[...scores].reverse().map((score, index) => {
+                            const isPassed = score?.score / score.answers.length >= 0.4;
+                            return (
+                                <div 
+                                    className={`grid grid-cols-2 items-center px-5 py-4 transition-colors hover:bg-gray-50 ${
+                                        index !== scores.length - 1 ? 'border-b border-gray-100' : ''
+                                    }`} 
+                                    key={index}
+                                >
+                                    <div className='flex flex-col'>
+                                        <p className='text-sm font-bold text-gray-800'>
+                                            {score?.userId?.username}
+                                        </p>
+                                        <p className='text-[10px] text-gray-400 font-medium'>
+                                            {formatDistanceToNow(new Date(score.createdAt), { addSuffix: true })}
+                                        </p>
+                                    </div>
+
+                                    <div className='text-right'>
+                                        <span className={`text-sm font-black ${isPassed ? "text-green-600" : "text-red-500"}`}>
+                                            {score?.score}
+                                        </span>
+                                        <span className='text-xs text-gray-400 font-bold'> / {score.answers.length}</span>
+                                        
+                                        {/* Pass/Fail Indicator */}
+                                        <div className={`text-[9px] font-bold uppercase mt-0.5 ${isPassed ? "text-green-500" : "text-red-400"}`}>
+                                            {isPassed ? 'Passed' : 'Review Required'}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            ) : (
+                <div className='py-10 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200'>
+                    <p className='text-sm text-gray-400 font-medium'>No attempts recorded for this quiz yet.</p>
+                </div>
+            )}
         </div>
     )
 }

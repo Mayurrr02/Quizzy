@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
 import Score from './Score';
-import { IoIosArrowUp } from "react-icons/io";
+import { IoIosArrowDown } from "react-icons/io";
+import { FaRegClock, FaTrashAlt, FaEdit, FaChartBar } from 'react-icons/fa';
 import Button from '../../Button';
 import { useDispatch } from 'react-redux';
 import { setEdit, setQuiz } from '../../../slices/QuizSlice';
 import { useNavigate } from 'react-router-dom';
 
 const QuizCard = ({ quiz, handleDeleteQuiz }) => {
-
     const [showDetails, setShowDetails] = useState(false);
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -19,28 +19,68 @@ const QuizCard = ({ quiz, handleDeleteQuiz }) => {
     }
 
     return (
-        <>
-            <div className='py-3 px-5 border border-slate-600 bg-slate-900 hover:border-slate-400 transition-all duration-300 rounded-lg relative'>
-                <span onClick={() => setShowDetails(!showDetails)} className='border-b cursor-pointer pb-3 mb-2 flex justify-between items-center border-slate-600'>
-                    <h3 className='text-xl font-semibold '>title : {quiz.title}</h3>
-                    <p className={`${!showDetails ? "rotate-180" : "rotate-0"} transition-all duration-300`}><IoIosArrowUp /></p>
-                </span>
-                <div className='flex flex-col md:flex-row gap-y-3 justify-between '>
-                    <span>
-                        <p className='font-thin'>Description : {quiz.description}</p>
-                        <p className='font-thin'>Time : {quiz.timer} minutes</p>
-                    </span>
-                    <span className='flex gap-3 justify-end  items-center'>
-                        <Button onClick={() => handleDeleteQuiz(quiz._id)} className='w-max' active={false} >Delete</Button>
-                        <Button onClick={handleEditQuiz} className='w-max' active >Edit</Button>
-                    </span>
+        <div className='bg-white border border-gray-100 shadow-sm rounded-xl p-6 transition-all hover:shadow-md'>
+            {/* Header Section */}
+            <div className='flex justify-between items-start mb-4'>
+                <div className='flex-1'>
+                    <h3 className='text-2xl font-bold text-[#1e3a8a] mb-1'>
+                        {quiz.title}
+                    </h3>
+                    <div className='flex items-center gap-4 text-sm text-gray-500'>
+                        <span className='flex items-center gap-1'>
+                            <FaRegClock className='text-xs' /> {quiz.timer} Minutes
+                        </span>
+                        <span className='bg-blue-50 text-[#1e3a8a] px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider'>
+                            Admin Entry
+                        </span>
+                    </div>
                 </div>
-                {
-                    showDetails &&
-                    <Score quiz={quiz} />
-                }
+                <button 
+                    onClick={() => setShowDetails(!showDetails)}
+                    className='text-gray-400 hover:text-[#1e3a8a] transition-colors p-2'
+                >
+                    <IoIosArrowDown className={`text-xl transition-transform duration-300 ${showDetails ? "rotate-180" : ""}`} />
+                </button>
             </div>
-        </>
+
+            {/* Description Section */}
+            <p className='text-gray-600 mb-6 line-clamp-2 italic'>
+                {quiz.description || "No description provided for this quiz."}
+            </p>
+
+            {/* Action Bar */}
+            <div className='flex flex-col md:flex-row gap-3 pt-4 border-t border-gray-50'>
+                <Button 
+                    onClick={handleEditQuiz} 
+                    active 
+                    className='flex-1 flex gap-2 items-center py-2 text-sm'
+                >
+                    <FaEdit /> Edit Quiz
+                </Button>
+                
+                <Button 
+                    onClick={() => setShowDetails(!showDetails)} 
+                    className='flex-1 flex gap-2 items-center py-2 text-sm bg-gray-100 !text-gray-700 hover:bg-gray-200 shadow-none'
+                >
+                    <FaChartBar /> {showDetails ? "Hide Scores" : "View Scores"}
+                </Button>
+
+                <Button 
+                    onClick={() => handleDeleteQuiz(quiz._id)} 
+                    active={false}
+                    className='md:w-max flex gap-2 items-center py-2 text-sm'
+                >
+                    <FaTrashAlt />
+                </Button>
+            </div>
+
+            {/* Score Dropdown Area */}
+            {showDetails && (
+                <div className='mt-6 p-4 bg-slate-50 rounded-lg border border-slate-100 animate-in fade-in slide-in-from-top-2'>
+                    <Score quiz={quiz} />
+                </div>
+            )}
+        </div>
     )
 }
 
